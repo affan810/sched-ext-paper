@@ -35,7 +35,7 @@ def analyze(path, trim=2):
             continue
         if marker is not None and pid == marker:
             sample += 1
-        samples.setdefault(pid, {})[sample] = (u + s) / 1e9
+        samples.setdefault(pid, {})[sample] = u / 1e9
     per_task = {}
     for pid, d in samples.items():
         idx = sorted(k for k in d if k >= 0)

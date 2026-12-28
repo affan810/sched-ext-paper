@@ -2,51 +2,26 @@
 
 **Target:** LTB 2027 short paper (max 5 pages, ACM format). Abstract 19 January 2027 (optional), paper **1 February 2027**, AoE. Details: https://ltb2027.github.io/
 
-**Machine:** Ryzen 5 5600X only. About two nights of machine time.
+**Machine:** Ryzen 5 5600X only. One long night of machine time.
 
 **Claim of the paper:** on a saturated 5600X, `lavd` and `bpfland` raise schbench throughput over EEVDF, and schbench's wake p99 alone is a poor way to rank them, because it covers only one of the two worker wakeups in each request.
 
 ## Experiments
 
-### 1. Interleaved main sweep (required, one night, roughly 5-6 hours)
+Both run unattended from one command. Instructions: [AGENTS.md](AGENTS.md). Together they are 124 runs and take roughly 8 to 11 hours, most of it waiting for the load to settle.
+
+### 1. Interleaved main sweep (required, 88 runs)
 
 This removes the biggest weakness: schedulers were tested in separate batches, and `lavd` and `scx_eevdf` had 5 repeats instead of 10.
 
-EEVDF, bpfland, lavd and scx_eevdf at 12 and 24 hogs, 10 repeats, order shuffled inside every repeat, load gate before every run. See `rerun/README.md`.
+EEVDF, bpfland, lavd and scx_eevdf at 12 and 24 hogs, 10 repeats plus a warm-up, order shuffled inside every repeat, load gate before every run. The results are reported whichever way they come out.
 
-```
-cd rerun
-sudo python3 run_sweep.py --out trial --repeats 1 --loads 12 --runtime 5   # about 10 minutes
-sudo python3 run_sweep.py --out results
-sudo chown -R "$USER" results
-python3 analyze.py results
-```
+### 2. Test the wake p99 explanation (required, 36 runs)
 
-Done when it prints "Sweep complete". Report the results whichever way they come out.
+schbench sleeps 100 us in every request, and the wakeup from that sleep is not part of its wake p99. EEVDF, bpfland and lavd are traced with the sleep on and off (`-s 0`), 3 repeats each. The trace counts wakeups by the message thread separately from all others.
 
-### 2. Test the wake p99 explanation (required, roughly 2.5 hours)
-
-schbench sleeps 100 us in every request, and the wakeup from that sleep is not part of its wake p99. `-s 0` turns the sleep off. Trace each scheduler with and without it, 3 repeats.
-
-Set `kernel.sched_schedstats=1` and stop any running scx scheduler first. Use this repo's copy of the script, because older copies ignore `SCHBENCH_EXTRA`:
-
-```
-cd scripts/desktop5600x
-mkdir -p /tmp/opencode
-for rep in 1 2 3; do
-  for c in $(printf '%s\n' {eevdf,bpfland,lavd}:{12,24}:{100,0} | shuf); do
-    IFS=: read -r s h us <<< "$c"
-    SCHBENCH_EXTRA="-s $us" ./run_tid_trace.sh "split_${s}_h${h}_s${us}_r${rep}" "$s" "$h"
-  done
-done
-```
-
-Run this in bash. Parse each label with `parse_tid_trace.py`. The script uses the original paths on the 5600X: it reads helpers from `~/Documents/p20/scripts_5600x` and writes to `~/Documents/p20/results_5600x`. Copy the new `*split_*` files into `data/desktop5600x` afterwards.
-
-**Sending results back:** follow "Sending the results back" in `rerun/README.md` after each experiment.
-
-- **Supports the explanation:** with `-s 0`, traced wakeups fall to about one per request, and lavd's share of wakeups over 500 us drops sharply.
-- **Does not support it:** the share stays near 23-25%. Then the paper reports the mismatch without this explanation.
+- **Supports the explanation:** lavd's slow wakeups are mostly not message wakeups, and with the sleep off its overall share of slow wakeups drops sharply.
+- **Does not support it:** message wakeups are slow as well, or the share barely changes. Then the paper reports the mismatch without this explanation.
 
 `-s 0` also changes the workload, so compare shares and wakeups per request, not throughput.
 
@@ -57,7 +32,7 @@ No new NPB, GPU, energy, fairness, p2dq or rusty runs, no other machines, no ext
 ## Corrections to this repo
 
 - **NPB on the 5600X:** `--bind-to core` gave 21605 Mop/s, not 14406 (`d5600x_eevdf_npb4_bind.txt`). Placement does matter there, so the 3600's 4-rank loss cannot be put down to CCX topology alone.
-- **24-task fairness:** `fairness_recompute.py` adds run_delay to CPU time, so its index is always 1.0. With CPU time only it is about 0.958 (EEVDF) and 0.954 (rusty).
+- **24-task fairness:** `fairness_recompute.py` added run_delay to CPU time, so its index was always 1.0. The script is fixed here. With CPU time only the index is about 0.958 (EEVDF) and 0.954 (rusty).
 - **Traced runs:** some schbench values in the cross-check table were read from 10-second interim output. Use the final 30-second block.
 
 ## Paper changes
@@ -74,7 +49,7 @@ No new NPB, GPU, energy, fairness, p2dq or rusty runs, no other machines, no ext
 | By | What |
 |---|---|
 | 2 Jan | Trial run works on the 5600X |
-| 5 Jan | Both experiments finished, raw results pushed |
+| 5 Jan | Both experiments finished, report sent back |
 | 10 Jan | Paper updated with the new results |
 | 18 Jan | Each author has checked a section against the raw logs and can explain it |
 | 19 Jan | Abstract submitted (optional) |

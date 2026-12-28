@@ -1,5 +1,7 @@
 # P20 sched_ext final cross-machine report — three machines (updated 2026-12-24)
 
+> **Corrections (December 2026).** (1) NPB on the 5600X with `--bind-to core` gave **21605** Mop/s, not 14406, so rank placement does matter there. (2) The 24-task normalized Jain of 1.0000 came from a script error; with CPU time only it is about 0.958 (EEVDF) and 0.954 (rusty). The 12-task values are correct. (3) Some schbench values in the traced-run comparison came from 10-second interim output. The current paper draft in `paper/ltb2027` uses the corrected values.
+
 ## 1. Executive summary
 
 Three machines ran the same general protocol, each on **EEVDF as shipped in

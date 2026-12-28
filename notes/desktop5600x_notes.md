@@ -1,5 +1,7 @@
 # P20 third-machine notes — AMD Ryzen 5 5600X desktop
 
+> **Corrections (December 2026).** (1) NPB on the 5600X with `--bind-to core` gave **21605** Mop/s, not 14406, so rank placement does matter there. (2) The 24-task normalized Jain of 1.0000 came from a script error; with CPU time only it is about 0.958 (EEVDF) and 0.954 (rusty). The 12-task values are correct. (3) Some schbench values in the traced-run comparison came from 10-second interim output. The current paper draft in `paper/ltb2027` uses the corrected values.
+
 Study: `sched_ext` schedulers vs CachyOS EEVDF — tail latency, throughput, fairness.
 This is a **third machine** (distinct from the Ryzen 5 3600 desktop and Core 5 210H
 laptop in `FINAL_REPORT.md`). All new data is kept in `results_5600x/` with the

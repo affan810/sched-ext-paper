@@ -25,3 +25,8 @@ perf.data
 .DS_Store
 p2dq_fiofile
 p2dq_energyfile
+
+# Experiment runner
+rerun/trial/
+rerun/results/lock
+rerun/results/pid
