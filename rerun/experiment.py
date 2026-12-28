@@ -153,11 +153,24 @@ def load_gate(limit, timeout=900):
 
 
 def schbench_threads(pid):
-    """Return (message tid, worker tids); schbench names its threads."""
-    names = {}
+    """Return (message tids, worker tids) for schbench -m 1 -t 2.
+
+    schbench before f464cd1 (2025) does not name its threads. Every version creates them
+    in the order main, message, worker, worker.
+    """
+    found = []
     for task in (SYS / f"proc/{pid}/task").glob("*"):
-        names.setdefault(text(task / "comm"), []).append(int(task.name))
-    return names.get("schbench-msg", []), sorted(names.get("schbench-worker", []))
+        stat = text(task / "stat")
+        if stat:
+            started = int(stat.rsplit(")", 1)[1].split()[19])
+            found.append((started, int(task.name), text(task / "comm")))
+    found.sort()
+    msg = [t for _, t, name in found if name == "schbench-msg"]
+    workers = [t for _, t, name in found if name == "schbench-worker"]
+    if len(found) == 4 and not msg and not workers:
+        tids = [t for _, t, _ in found]
+        return tids[1:2], tids[2:]
+    return msg, workers
 
 
 def sample_delay(pid, tids, seen):
@@ -193,7 +206,7 @@ def run_cell(cell, c, out):
             cmd = ["schbench", "-m", "1", "-t", "2", "-r", str(c["runtime"])]
             bench = subprocess.Popen(cmd + (["-s", str(cell["sleep"])] if cell["kind"] == "trace" else []),
                                      stdout=blog, stderr=subprocess.STDOUT)
-            if not wait_for(lambda: len(schbench_threads(bench.pid)[1]) == 2, 5):
+            if not wait_for(lambda: [len(t) for t in schbench_threads(bench.pid)] == [1, 2], 5):
                 raise RuntimeError("could not find schbench's two worker threads")
             msg, workers = schbench_threads(bench.pid)
             if cell["kind"] == "trace":

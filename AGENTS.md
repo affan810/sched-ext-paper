@@ -25,7 +25,7 @@ Run these from the main folder of this repo.
    python3 rerun/experiment.py start --trial
    python3 rerun/experiment.py status --trial
    ```
-   Wait for `COMPLETE: 10/10 runs done, 0 failed attempts`. If anything failed, stop and show the user the output of `status --trial`.
+   Wait for `COMPLETE: 10/10 runs done, 0 failed attempts`. If anything failed, stop and show the user the output of `status --trial`. After pulling a fix for the scripts, delete the old trial with `rm -rf rerun/trial` before starting it again.
 
 3. **Full run, roughly 8 to 11 hours.** Tell the user to leave the computer on and unused, ideally overnight.
    ```
