@@ -21,7 +21,7 @@ fi
 stress-ng --cpu "$hogs" --timeout 40s >/dev/null 2>&1 &
 hog=$!
 sleep 5
-schbench -m 1 -t 2 -r 30 > "${res}/tid_${label}_schbench.txt" 2>&1 &
+schbench -m 1 -t 2 -r 30 ${SCHBENCH_EXTRA:-} > "${res}/tid_${label}_schbench.txt" 2>&1 &
 gpid=$!
 
 # Wait for all schbench threads to appear and order them by starttime.
