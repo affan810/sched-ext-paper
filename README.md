@@ -1,5 +1,14 @@
 # P20: sched_ext schedulers vs. CachyOS EEVDF — a three-machine study
 
+> **Working copy for the paper.** Based on [kartikeyblaze/p20-sched-ext-study](https://github.com/kartikeyblaze/p20-sched-ext-study), with its full history.
+>
+> - **Start here:** [PUBLICATION_PLAN.md](PUBLICATION_PLAN.md) has the target venue, the two experiments left, known errors and dates.
+> - **Current draft:** [paper/ltb2027/sched_ext_vs_eevdf_revised.pdf](paper/ltb2027/sched_ext_vs_eevdf_revised.pdf) ([source](paper/ltb2027/sched_ext_vs_eevdf_revised.tex)). `paper/paper.pdf` is older.
+> - **Re-run on the 5600X:** [rerun/README.md](rerun/README.md). Not run yet.
+> - **Author check:** [paper/ltb2027/rewrite_worksheet.md](paper/ltb2027/rewrite_worksheet.md)
+>
+> The older reports below still contain the errors listed in the plan.
+
 Empirical comparison of Linux `sched_ext` BPF schedulers (`bpfland`, `rusty`,
 `p2dq`, `lavd`, `cosmos`, `scx_eevdf`) against EEVDF as shipped in
 `linux-cachyos`, across tail latency, throughput, fairness, energy, and GPU

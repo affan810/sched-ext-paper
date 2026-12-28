@@ -1,0 +1,237 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{sched\_ext Schedulers versus EEVDF: Tail Latency and Throughput on a Single-CCX AMD Desktop}
+
+\author{
+\IEEEauthorblockN{Kartikey Dubey, Vini Singh Rajput, Shaikh Aan Rais Ahmed, Rishabh Dewangan, B.~Thangaraju}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+International Institute of Information Technology Bangalore, Bengaluru, India}
+}
+
+\maketitle
+
+\begin{abstract}
+EEVDF has been Linux's default fair-class scheduler since kernel 6.6; sched\_ext lets BPF-written schedulers replace it at load time. We test whether two sched\_ext schedulers, \texttt{bpfland} and \texttt{lavd}, improve on EEVDF as shipped in linux-cachyos on a single-CCX AMD Ryzen 5 5600X desktop (6C/12T, kernel 7.3.9-1-cachyos, scx 1.1.5), using a load-gated \texttt{schbench} protocol with ten repeats per configuration. \texttt{lavd} raises request throughput (RPS) from 191 to 330 (+73\%) at 12 hogs and from 128 to 319 (+149\%) at 24 hogs while cutting worker run-delay roughly fourfold relative to EEVDF. \texttt{bpfland} collapses \texttt{schbench}'s reported wake p99 from 1912 to 209~$\mu$s at 12 hogs, but a TID-filtered bpftrace cross-check shows that \texttt{schbench}'s own percentile understates the real wakeup picture for both schedulers: at 24 hogs only 0.1\% of \texttt{bpfland}'s fresh wakeups exceed 500~$\mu$s even as \texttt{schbench} reports a 5896~$\mu$s p99, and \texttt{lavd}'s workers carry four-times-lower run-delay than EEVDF despite \texttt{schbench} reporting only a 13~$\mu$s p99. As secondary results on the same machine, \texttt{p2dq}'s \texttt{deadline} policy cuts mixed-workload request p99 by 21\% but loses 72\% of real NVMe \texttt{fio} throughput, and default sched\_ext configurations lose about 39\% of NPB-MPI throughput at low rank counts on a dual-CCX machine while matching EEVDF on this single-CCX one. \texttt{rusty} increases task migrations by 40--186$\times$, depending on measurement method, with no measurable fairness gain.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Linux scheduling, sched\_ext, EEVDF, tail latency, throughput.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+The Linux fair scheduler is designed for broad correctness rather than a single workload. EEVDF (Earliest Eligible Virtual Deadline First) selects the eligible task with the earliest virtual deadline and has been the fair-class scheduler since Linux 6.6~\cite{stoica95,eevdfdoc,corbet2023eevdf}. The sched\_ext framework allows scheduling policies written as BPF programs to be loaded at run time with kernel-enforced safety~\cite{corbet2023sched_ext,sched_extdoc}. This makes controlled comparison of alternative policies practical, but does not by itself establish which policy is preferable for a given machine and workload.
+
+An earlier, broader version of this study collected \texttt{schbench}, fairness, compile+\texttt{fio}, NPB, GPU, and energy results across three machines that differ simultaneously in CPU, kernel, scheduler version, and GPU. Because those factors are confounded across machines, cross-machine comparisons in that dataset cannot support causal claims, and reporting all of them together obscured the one result that is well supported by same-machine, repeated, cross-validated measurement. This paper narrows the scope to a single machine --- a Ryzen 5 5600X desktop with one 32~MiB L3 domain (single CCX) --- and reports:
+
+\begin{enumerate}
+\item the main finding: \texttt{lavd} and \texttt{bpfland} change \texttt{schbench} throughput and tail latency relative to kernel EEVDF on this machine, and \texttt{schbench}'s own reported wake p99 does not reflect the full wakeup-latency distribution for either scheduler, as shown by an independent bpftrace and \texttt{schedstat} cross-check;
+\item two secondary, same-machine results: \texttt{p2dq}'s \texttt{deadline} policy trades request-latency improvement for real NVMe I/O throughput, and a four-rank NPB-MPI comparison against a second, dual-CCX desktop is consistent with a cross-CCX placement cost, stated as a topology hypothesis rather than a demonstrated mechanism because the two machines also differ in kernel and scheduler version; and
+\item a brief summary of fairness, energy, and GPU measurements, which were null or multiply confounded on the data collected and are not treated as findings of this paper.
+\end{enumerate}
+
+\section{Experimental Setup}
+
+The system under test is a Ryzen 5 5600X (Zen 3, 6C/12T, one 32~MiB L3 domain, 31~GiB RAM, Kingston SKC3000S NVMe, B550 AORUS PRO AC, boost enabled to 4654~MHz max), running linux-cachyos 7.3.9-1 (CachyOS patch set, Clang LTO + AutoFDO + Propeller) under Hyprland at the \texttt{performance} governor, with \texttt{CONFIG\_HZ=1000}, \texttt{CONFIG\_PREEMPT=y}, and \texttt{CONFIG\_PREEMPT\_DYNAMIC=y}. \texttt{perf\_event\_paranoid} was $-1$ for counter-based runs. Schedulers are from scx 1.1.5, built with \texttt{cargo build --release} and loaded as root~\cite{scxrepo}; activation was checked via \texttt{/sys/kernel/sched\_ext/state}.
+
+The headline workload is foreground \texttt{schbench -m 1 -t 2 -r 30}~\cite{schbench} with \texttt{stress-ng cpu}~\cite{stressng} hogs at 12 and 24 (saturation on this 12-logical-CPU machine). Each configuration used one discarded warm-up and ten repeats, with a one-minute load gate before each run. Wake p99 is \texttt{schbench}'s own reported 99th percentile of worker wakeup latency. Medians, ranges, exact Mann--Whitney tests, Cliff's delta, and bootstrap intervals for median ratios were computed with \texttt{compare\_runs.py}; repeated-measurement methodology follows Georges et al.~\cite{georges07}, Kalibera and Jones~\cite{kalibera13}, Mytkowicz et al.~\cite{mytkowicz09}, and Hoefler and Belli~\cite{hoefler15}.
+
+\textbf{One dataset, one labeling convention.} All RPS, request-p99, and wake-p99 numbers reported as headline results in this paper come from the single ten-repeat \texttt{schbench} sweep described above (Table~\ref{tab:main}). A separate, shorter cross-validation sweep (one overlapping 40~s run per configuration) was used only to check whether \texttt{schbench}'s own reported percentile reflects the full wakeup distribution, using independent kernel-side instrumentation (bpftrace and \texttt{schedstat}); its wake-share and run-delay numbers are reported in Table~\ref{tab:crosscheck} and are explicitly \emph{not} used as alternate throughput or latency headline values. An earlier draft of this manuscript mixed numbers from both sweeps in prose, which is the source of the inconsistencies flagged in review; this version keeps the two sweeps separate throughout.
+
+\textbf{Protocol limitation.} The repeats reported here were not fully interleaved and randomized at the scheduler level within each repeat block. Re-running the headline sweep in Table~\ref{tab:main} with randomized, interleaved scheduler order at the repeat level is the single highest-priority next step before this result is finalized (\S\ref{sec:threats}); no headline number in this version depends on that rerun being unnecessary, but protocol drift remains an open threat to validity until it is done.
+
+\section{Results}
+
+\subsection{Tail Latency and Throughput: bpfland and lavd}
+\label{sec:main}
+
+Table~\ref{tab:main} reports the ten-repeat sweep on the 5600X. \texttt{lavd} improves every headline metric at once: wake p99 falls from 1912 to 13~$\mu$s at 12 hogs and from 3212 to 11~$\mu$s at 24 hogs, request p99 falls from 12560 to 9232~$\mu$s at 12 hogs, and RPS rises from 191 to 330 (+73\%) at 12 hogs and from 128 to 319 (+149\%) at 24 hogs, at a cost of 6--6\% lower hog progress. \texttt{bpfland} is a sharper trade: at 12 hogs it is a stable, complete-separation improvement over EEVDF on wake p99 (209 vs.\ 1912~$\mu$s; exact Mann--Whitney $p=1.08\times10^{-5}$, Cliff's $\delta=1$, bootstrap median ratio 0.111, 95\% CI [0.086, 0.133]) with higher RPS (368 vs.\ 191) at a 7.5\% hog-progress cost; but at 24 hogs it \emph{loses} on wake p99 (5896 vs.\ 3212~$\mu$s, ratio 1.836, 95\% CI [1.222, 1.968], $p=1.08\times10^{-5}$) while still gaining on throughput (RPS 128 to 229, +79\%) and request p99 rising from 41856 to 46912~$\mu$s. RPS and request p99 move together for both schedulers at both load levels, which is why we treat them, not wake p99 alone, as the robust headline outcome (\S\ref{sec:crosscheck}).
+
+Two framework and tuning controls rule out simpler explanations. \texttt{scx\_eevdf}, a BPF re-implementation of EEVDF within sched\_ext included as a framework-matched control, has wake p99 of 3916 and 5640~$\mu$s at 12 and 24 hogs --- roughly 2.0$\times$ and 1.75$\times$ kernel EEVDF's own wake p99 on the same machine --- so part of any sched\_ext scheduler's apparent cost or benefit includes a framework-plus-implementation effect, not a pure measurement of the underlying policy. Separately, applying a 100~$\mu$s \texttt{sched\_setattr()} short-slice request to kernel EEVDF's own \texttt{schbench} worker threads (verified via \texttt{/proc/<tid>/sched} showing \texttt{se.slice=100000~ns} on every traced thread) lowers wake p99 from 1912 to 859~$\mu$s but halves RPS (191 to 104) and nearly doubles request p99 (12560 to 42820~$\mu$s); a shorter virtual-deadline slice alone reproduces neither \texttt{lavd}'s nor \texttt{bpfland}'s combination of lower latency \emph{and} higher throughput, so the baseline is not simply under-tuned. Two administrator-level changes that need no scheduler swap --- lowering the hogs' priority with \texttt{nice -n 19} or marking them \texttt{SCHED\_IDLE} --- likewise do not approach \texttt{bpfland} or \texttt{lavd} (Table~\ref{tab:main}).
+
+\begin{table}[t]
+\centering
+\caption{5600X, ten-repeat headline sweep. Values are medians (range where available). ``n.r.'' = not recorded in this sweep (see \S\ref{sec:threats}).}
+\label{tab:main}
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Config. & Hogs & Wake p99 & Req p99 & RPS & Hog $\Delta$\\
+\midrule
+EEVDF (default)        & 12 & 1912 (1782--2260) & 12560 & 191 & --- \\
+EEVDF, nice $-19$       & 12 & 1610              & 21760 & 178 & $-1.7\%$ \\
+EEVDF, SCHED\_IDLE      & 12 & 1610              & 10220 & 285 & $-5.8\%$ \\
+EEVDF, 100~$\mu$s slice & 12 & 859               & 42820 & 104 & n.r. \\
+bpfland (default)      & 12 & 209 (138--305)     & 8304  & 368 & $-7.5\%$ \\
+lavd (default)         & 12 & 13 (13--14)        & 9232  & 330 & $-6.0\%$ \\
+scx\_eevdf              & 12 & 3916              & n.r.  & n.r. & n.r. \\
+\midrule
+EEVDF (default)        & 24 & 3212              & 41856 & 128 & --- \\
+bpfland (default)      & 24 & 5896 (3716--8240) & 46912 & 229 & --- \\
+lavd (default)         & 24 & 11 (11--11)       & n.r.  & 319 & n.r. \\
+scx\_eevdf              & 24 & 5640              & n.r.  & n.r. & n.r. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=7pt,
+  width=\columnwidth, height=4.2cm,
+  ylabel={RPS}, xlabel={Hogs},
+  symbolic x coords={12,24}, xtick=data,
+  legend style={font=\footnotesize, at={(0.5,1.15)}, anchor=south, legend columns=-1},
+  ymin=0, ymax=420, enlarge x limits=0.4,
+  nodes near coords, every node near coord/.append style={font=\tiny},
+]
+\addplot coordinates {(12,191) (24,128)};
+\addplot coordinates {(12,368) (24,229)};
+\addplot coordinates {(12,330) (24,319)};
+\legend{EEVDF, bpfland, lavd}
+\end{axis}
+\end{tikzpicture}
+\caption{schbench RPS by scheduler and hog count on the 5600X (Table~\ref{tab:main}). Both sched\_ext schedulers raise throughput at both load levels; the gain widens from 12 to 24 hogs for lavd and more than doubles for bpfland.}
+\label{fig:rps}
+\end{figure}
+
+\subsection{Does schbench's Reported p99 Reflect the Full Wakeup Distribution?}
+\label{sec:crosscheck}
+
+A TID-filtered bpftrace capture of \texttt{sched\_wakeup}$\to$\texttt{sched\_switch} isolates \texttt{schbench}'s two worker threads over a 40~s overlapping sweep, alongside \texttt{/proc/<tid>/schedstat} \texttt{run\_delay} sampled every 0.2~s (an interval-level wait measure, not a per-wakeup latency). Table~\ref{tab:crosscheck} reports both, plus \texttt{schbench}'s own p99 as recorded during this same cross-validation sweep (distinct from Table~\ref{tab:main}'s headline sweep, per \S2).
+
+For EEVDF, 70--88\% of traced worker wakeups exceed 500~$\mu$s and run-delay accumulates 104--110~ms per 0.2~s, agreeing qualitatively with \texttt{schbench}'s own multi-millisecond p99. For \texttt{bpfland} at 12 hogs, only 0.26--0.38\% of wakeups exceed 500~$\mu$s and run-delay is 2.5~ms per 0.2~s: the low-latency result is confirmed by every tool. At 24 hogs, \texttt{bpfland}'s \emph{fresh} wakeups stay at 0.1\% $\geq$500~$\mu$s, but run-delay grows to 74~ms per 0.2~s --- consistent with waits on re-enqueued or preempted tasks that a \texttt{sched\_wakeup} trigger does not capture, and indicating that the 24-hog \texttt{schbench} regression in Table~\ref{tab:main} is real dispatch-path overload degradation rather than a fresh-wakeup latency problem. For \texttt{lavd}, 23--27\% of worker wakeups exceed 500~$\mu$s and run-delay is 25--27~ms per 0.2~s --- about four times lower than EEVDF's --- despite \texttt{schbench} itself reporting only a 13--17~$\mu$s p99 in this sweep. The conclusion we draw is specific: \texttt{schbench}'s wake p99 alone is not a reliable sole metric for either scheduler on this machine, and RPS, request p99, and \texttt{run\_delay} should be read together, as we do in \S\ref{sec:main}.
+
+\begin{table}[t]
+\centering
+\caption{5600X cross-validation sweep (separate from Table~\ref{tab:main}; see \S2).}
+\label{tab:crosscheck}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Case & Wake $\geq$500$\mu$s & p99 bucket & run\_delay/0.2s & sched. p99 \\
+\midrule
+EEVDF 12h   & 86.8--88.2\% & 2048--4095 & 104.1~ms & 2006~$\mu$s \\
+EEVDF 24h   & 69.6--72.6\% & 2048--4095 & 109.9~ms & 3212~$\mu$s \\
+bpfland 12h & 0.26--0.38\% & 4--15      & 2.5~ms   & 382~$\mu$s \\
+bpfland 24h & $\sim$0.1\%  & 4--7       & 74.4~ms  & 4092~$\mu$s \\
+lavd 12h    & 23.2--23.7\% & 1024--2047 & 25.1~ms  & 16~$\mu$s \\
+lavd 24h    & 24.5--24.6\% & 2048--4095 & 27.3~ms  & 17~$\mu$s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Five-repeat diagnostic flag sweeps are consistent with preemption pressure under overload but do not isolate a single causal mechanism: \texttt{bpfland --no-preempt} lowers p99 to 2996~$\mu$s while raising p50 from 8 to 1001~$\mu$s and cutting RPS from 229 to 105 (below EEVDF's 128), so the flag changes the entire operating regime rather than removing one cost; \texttt{--no-vtime-borrowing} (6136~$\mu$s) and \texttt{-m all} (4424~$\mu$s) do not remove the tail either. Default 24-hog \texttt{perf} stats show 4700--4900 preempts per 5~s interval, close to the 1000~s$^{-1}$ implied by \texttt{HZ=1000}, consistent with tick-driven preemption as a contributing factor.
+
+\subsection{Secondary Result: p2dq on Real NVMe I/O}
+
+An initial mixed compile+\texttt{fio}+\texttt{schbench} campaign placed the \texttt{fio} target file in \texttt{/tmp}, which is tmpfs on this system, so \texttt{direct=1} measured RAM rather than disk and \texttt{fio} output was parsed from text rather than JSON. We reran the mixed workload with the \texttt{fio} target on the NVMe device and JSON output (five repeats; Table~\ref{tab:fio}). Under real disk I/O, \texttt{p2dq}'s \texttt{deadline} policy cuts mixed-workload request p99 by 21\% (11410 to 8976~$\mu$s) relative to EEVDF, but loses 72\% of real IOPS (55280 to 15350) and raises wake p99 by 19\% (1306 to 1550~$\mu$s); \texttt{p2dq default} is worse on every axis (request p99 up 15\%, IOPS down 73\%, wake p99 up 90\%). On this machine, \texttt{p2dq} is a genuine request-latency/disk-throughput trade-off, not a free win.
+
+\begin{table}[t]
+\centering
+\caption{5600X mixed compile+fio+schbench workload, fio target on NVMe, JSON-parsed, median over five repeats.}
+\label{tab:fio}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Config. & Wake p99 & Req p99 & RPS & fio IOPS \\
+\midrule
+EEVDF (default)   & 1306 & 11410 & 318.5 & 55280 \\
+p2dq (default)    & 2476 & 13140 & 263.6 & 14650 \\
+p2dq (deadline)   & 1550 & 8976  & 302.3 & 15350 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Secondary Result: NPB-MPI Placement and CCX Topology}
+
+To test whether the 5600X's single-CCX layout matters for cross-core placement, we compare NPB-MPI BT.A~\cite{npb} at 4 and 9 ranks against a second desktop (Ryzen 5 3600, dual-CCX, two 32~MiB L3 domains, 6C/12T, kernel 7.3.5-2-cachyos, scx 1.1.4). This is the one place in this paper where we deliberately bring in a second machine; because it differs from the 5600X in CPU generation, kernel version, and scheduler version simultaneously, the comparison is reported as a topology \emph{hypothesis}, not a demonstrated mechanism.
+
+On the dual-CCX 3600 desktop, default sched\_ext configurations (\texttt{bpfland}, \texttt{rusty}, \texttt{p2dq}, \texttt{cosmos}) lose 39--40\% of throughput at 4 ranks (e.g., 11026--11069 vs.\ EEVDF's 18139 Mop/s) while matching EEVDF within noise at 9 ranks; \texttt{bpfland -m all} restores full 4-rank throughput (18220 Mop/s). On the single-CCX 5600X, every scheduler tested lies within 0.1\% of EEVDF at both rank counts (e.g., 14523--14537 vs.\ EEVDF's 14534 Mop/s at 4 ranks). \texttt{mpiexec}'s default SMT-sibling binding versus explicit \texttt{bind-to core} binding give equal throughput on the 5600X (14412 vs.\ 14406 Mop/s), ruling out simple rank-to-core placement as the cause of any penalty on \emph{this} machine; per-rank placement was not recorded on the 3600 desktop, so its 39\% penalty remains unconfirmed as a mechanism pending a same-machine cpuset ablation (\S\ref{sec:threats}).
+
+\subsection{Fairness, Energy, and GPU: Null and Confounded Results}
+
+Three further workloads were measured but are not treated as findings here. \emph{Fairness:} a trimmed-window Jain index on CPU time divided by each task's runnable lifetime is $\approx$1.000 for every scheduler tested (EEVDF, \texttt{rusty default}, \texttt{rusty no-LB}) at both 12 and 24 tasks on the 5600X --- every runnable worker receives a full CPU share regardless of scheduler, so this workload design cannot discriminate between them. \texttt{rusty} nonetheless increases task migrations substantially with no corresponding benefit: an equal-duration 24-task oversubscribed burst shows 451 EEVDF migrations versus 83686 under \texttt{rusty} ($\sim$186$\times$) while Jain's index and median slowdown are statistically indistinguishable (0.9990 vs.\ 0.9998; 2.18$\times$ vs.\ 2.16$\times$); a PID/TID-filtered \texttt{sched\_migrate\_task} trace of the main \texttt{schbench} sweep gives 372 vs.\ 18481 migrations ($\sim$50$\times$), and system-wide \texttt{perf cpu-migrations} gives 1320 vs.\ 52321 ($\sim$40$\times$). We report this as a 40--186$\times$ range rather than a single multiplier because the three counts use different instrumentation and different workloads; all three agree that the increase is large and that it buys no measurable fairness or latency improvement. \emph{Energy:} on the 5600X, a randomized two-pass interleaved check (order shuffled per pass) puts EEVDF, \texttt{p2dq default}, \texttt{p2dq deadline}, and \texttt{lavd} all within 0.55\% of one another in fixed-window RAPL package energy (319.9--321.6~J), so we do not claim an energy effect on this machine. \emph{GPU:} \texttt{cosmos} changes \texttt{glmark2} FPS by $+9.5\%$ on one desktop's NVIDIA stack and $-82\%$ on another desktop's AMD stack; because GPU vendor, driver, kernel, and scheduler version all differ between those two machines at once, and \texttt{cosmos}'s own \texttt{gpu\_dispatches} counter reads 0 in both cases, this looks like a generic CPU-placement side effect on render-thread scheduling rather than a GPU-aware policy effect, and we do not attribute it to a single factor with the data collected.
+
+\section{Threats to Validity and Limitations}
+\label{sec:threats}
+
+\textbf{Protocol.} The 5600X repeats reported here were not fully interleaved and randomized at the scheduler level within each repeat block; some early baseline rows predate the one-minute load gate used for later runs. Re-running the Table~\ref{tab:main} sweep with the load gate and interleaved, randomized scheduler order at the repeat level is the top open item before this result is finalized.
+
+\textbf{Cross-machine topology claim.} The NPB comparison (\S3.4) is the only cross-machine result in this paper and is explicitly a hypothesis: the two desktops differ in CPU generation, kernel version, and scheduler version together, so topology cannot be isolated from version effects without a same-machine cpuset ablation and a same-kernel/scheduler-version rerun, neither of which has been performed.
+
+\textbf{Instrumentation scope.} The bpftrace capture in \S\ref{sec:crosscheck} records only sleep-to-runnable wakeups, and \texttt{schedstat run\_delay} is an interval-level sum, not a per-wakeup latency; neither is a full replacement for \texttt{schbench}'s own accounting, and both were collected in a single 40~s sweep rather than ten repeats.
+
+\textbf{Multiple comparisons.} With dozens of comparisons and no multiple-testing correction, reported $p$-values should be read as exploratory; the recurring $p=1.08\times10^{-5}$ for 10-vs-10 samples is the minimum attainable value under an exact Mann--Whitney test and indicates complete separation, not a calibrated probability.
+
+\textbf{Not collected.} C-state limiting (\texttt{nohz\_full}, idle-state disabling), cgroup-weight baselines, and GPU idle-time analysis (e.g., via Nsight Systems) were not collected for this machine.
+
+\section{Related Work}
+
+EEVDF originates with Stoica and Abdel-Wahab~\cite{stoica95} and was integrated into Linux after a multi-year CFS-to-EEVDF transition~\cite{corbet2023eevdf,eevdfdoc}. sched\_ext lowered the cost of scheduler experimentation by allowing BPF policies to be loaded dynamically~\cite{corbet2023sched_ext,sched_extdoc,scxrepo}. ghOSt similarly delegated scheduling decisions to userspace with low overhead~\cite{ghost21}, while Lozi et al.\ showed that subtle scheduler bugs can leave cores idle and distort tail latency~\cite{lozi16}. Vernet's OSPM 2023 and LSFMM+BPF 2024 talks describe sched\_ext's design, \texttt{cpufreq} and PELT integration, and deployment experience~\cite{vernet2023,vernet2024}.
+
+Two further references in this area require a correction note. A manuscript revision process identified that a citation originally listed in this paper under the title ``Mixture-of-Schedulers: An Adaptive Scheduling Agent as a Learned Router for Expert Policies'' (attached to arXiv:2511.11628) does not match the actual paper at that arXiv identifier, which is titled ``Beyond the Monolithic Scheduler: Lightweight Adaptive Policy Switcher for Process Scheduling Optimization.'' We have not been able to confirm which paper was originally intended, so we list the verified paper at that identifier below~\cite{laps2026} and flag that the authors must identify and re-verify whatever adaptive-scheduler-selection work they meant to cite before this is submitted. Separately, a StreamPU/DVB-S2 energy-aware scheduling comparison of \texttt{bpfland}, \texttt{lavd}, and EEVDF cited in an earlier draft is confirmed real at arXiv:2502.10000, by Idouar et al.~\cite{idouar2025}.
+
+\section{Conclusion}
+
+On a single-CCX AMD Ryzen 5 5600X desktop, \texttt{lavd} improves \texttt{schbench} throughput, request latency, and reported wake p99 together over kernel EEVDF, and \texttt{bpfland} trades a 24-hog wake-p99 regression for a throughput gain. An independent bpftrace and \texttt{schedstat} cross-check shows that \texttt{schbench}'s own p99 does not capture the full wakeup-latency picture for either scheduler, which is the main methodological finding of this paper: throughput, request p99, and \texttt{run\_delay} should be read together rather than relying on \texttt{schbench}'s wake p99 alone. On the same machine, \texttt{p2dq}'s \texttt{deadline} policy trades request latency for real disk throughput, and a cross-machine NPB comparison is consistent with, but does not prove, a cross-CCX placement cost. The randomized, interleaved rerun described in \S\ref{sec:threats} is required before these numbers are treated as final.
+
+\section*{AI-Use Disclosure}
+
+AI agent models were used during the experimental phase of this project: one agent (provider OpenCode, model \texttt{hy4-flash-free}) wrote and executed benchmark orchestration, parsing, and analysis scripts (including \texttt{compare\_runs.py} and the machine-specific batch scripts) and produced an initial draft of the results narrative from the collected data; a separate AI agent model contributed the initial workload protocol (the \texttt{schbench}/\texttt{stress-ng} design) and early review feedback. This revision of the manuscript was restructured, and the dataset reconciled across tables, with the assistance of an AI coding assistant (Claude) working from the raw results in the prior draft and from written advisor feedback; that process is also disclosed here rather than folded into the acknowledgments.
+
+Consistent with our advisor's feedback, the authors --- not any AI agent --- are responsible for the interpretation, the reconciled numbers, and every claim in this paper, and each author must be able to explain every passage, script, and number before submission. In the course of this revision we found at least one citation (\S4) whose attached title does not match its arXiv identifier, which the AI tooling used earlier in the project evidently introduced; we flag this explicitly as the kind of error that unverified AI-assisted drafting can produce, and as the reason every number and reference in this version still needs a manual, author-level check against the original logs and the cited sources before submission. The authors designed and supervised the experiments, operated the schedulers and hardware, and are verifying the measurements and approving the final text.
+
+\begin{thebibliography}{99}
+
+\bibitem{stoica95} I. Stoica and H. Abdel-Wahab, ``Earliest eligible virtual deadline first,'' Tech. Rep., Old Dominion University, 1995.
+
+\bibitem{eevdfdoc} Linux Kernel Documentation, ``EEVDF Scheduler.'' \url{https://docs.kernel.org/scheduler/sched-eevdf.html}
+
+\bibitem{corbet2023eevdf} J. Corbet, ``An EEVDF CPU scheduler for Linux,'' LWN.net, 2023.
+
+\bibitem{corbet2023sched_ext} J. Corbet, ``The extensible scheduler class,'' LWN.net, 2023.
+
+\bibitem{sched_extdoc} Linux Kernel Documentation, ``Extensible Scheduler Class (sched\_ext).'' \url{https://docs.kernel.org/scheduler/sched-ext.html}
+
+\bibitem{scxrepo} sched-ext, ``scx: sched\_ext schedulers and tools,'' GitHub. \url{https://github.com/sched-ext/scx}
+
+\bibitem{schbench} M.\ Clapham, ``schbench: a scheduler benchmark.'' \url{https://github.com/masoncl/schbench}
+
+\bibitem{stressng} C.\ I.\ King, ``stress-ng.'' \url{https://github.com/ColinIanKing/stress-ng}
+
+\bibitem{npb} D.\ Bailey et al., ``The NAS Parallel Benchmarks,'' NASA Ames Research Center.
+
+\bibitem{georges07} A.\ Georges, D.\ Buytaert, and L.\ Eeckhout, ``Statistically rigorous Java performance evaluation,'' OOPSLA '07, 2007.
+
+\bibitem{kalibera13} T.\ Kalibera and R.\ Jones, ``Rigorous benchmarking in reasonable time,'' ISMM '13, 2013.
+
+\bibitem{mytkowicz09} T.\ Mytkowicz, A.\ Diwan, M.\ Hauswirth, and P.\ F.\ Sweeney, ``Producing wrong data without doing anything obviously wrong!,'' ASPLOS '09, 2009.
+
+\bibitem{hoefler15} T.\ Hoefler and R.\ Belli, ``Scientific benchmarking of parallel computing systems: twelve ways to tell the masses when reporting performance results,'' SC '15, 2015.
+
+\bibitem{ghost21} J.\ T.\ Humphries et al., ``ghOSt: Fast \& Flexible User-Space Delegation of Linux Scheduling,'' SOSP '21.
+
+\bibitem{lozi16} J.-P.\ Lozi et al., ``The Linux Scheduler: A Decade of Wasted Cores,'' EuroSys '16.
+
+\bibitem{vernet2023} D.\ Vernet, ``sched\_ext: Pluggable scheduling with BPF,'' OSPM 2023 (report by J.\ Corbet, LWN.net). \url{https://lwn.net/Articles/935180}
+
+\bibitem{vernet2024} D.\ Vernet, ``What's scheduled for sched\_ext,'' LSFMM+BPF 2024 (report by D.\ Alden, LWN.net). \url{https://lwn.net/Articles/974387}
+
+\bibitem{laps2026} [VERIFY INTENDED CITATION --- see \S4] Paper found at arXiv:2511.11628, ``Beyond the Monolithic Scheduler: Lightweight Adaptive Policy Switcher for Process Scheduling Optimization,'' 2026. \url{https://arxiv.org/abs/2511.11628}
+
+\bibitem{idouar2025} Y.\ Idouar et al., ``Energy-Aware Scheduling Strategies for Partially-Replicable Task Chains on Heterogeneous Processors,'' arXiv:2502.10000, 2025. \url{https://arxiv.org/abs/2502.10000}
+
+\end{thebibliography}
+
+\end{document}
