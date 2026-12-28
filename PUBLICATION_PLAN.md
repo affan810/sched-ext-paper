@@ -18,6 +18,7 @@ EEVDF, bpfland, lavd and scx_eevdf at 12 and 24 hogs, 10 repeats, order shuffled
 cd rerun
 sudo python3 run_sweep.py --out trial --repeats 1 --loads 12 --runtime 5   # about 10 minutes
 sudo python3 run_sweep.py --out results
+sudo chown -R "$USER" results
 python3 analyze.py results
 ```
 
@@ -41,6 +42,8 @@ done
 ```
 
 Run this in bash. Parse each label with `parse_tid_trace.py`. The script uses the original paths on the 5600X: it reads helpers from `~/Documents/p20/scripts_5600x` and writes to `~/Documents/p20/results_5600x`. Copy the new `*split_*` files into `data/desktop5600x` afterwards.
+
+**Sending results back:** follow "Sending the results back" in `rerun/README.md` after each experiment.
 
 - **Supports the explanation:** with `-s 0`, traced wakeups fall to about one per request, and lavd's share of wakeups over 500 us drops sharply.
 - **Does not support it:** the share stays near 23-25%. Then the paper reports the mismatch without this explanation.
