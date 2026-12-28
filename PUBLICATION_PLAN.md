@@ -27,9 +27,11 @@ Done when it prints "Sweep complete". Report the results whichever way they come
 
 schbench sleeps 100 us in every request, and the wakeup from that sleep is not part of its wake p99. `-s 0` turns the sleep off. Trace each scheduler with and without it, 3 repeats.
 
-Set `kernel.sched_schedstats=1` and stop any running scx scheduler first, then from the scripts folder:
+Set `kernel.sched_schedstats=1` and stop any running scx scheduler first. Use this repo's copy of the script, because older copies ignore `SCHBENCH_EXTRA`:
 
 ```
+cd scripts/desktop5600x
+mkdir -p /tmp/opencode
 for rep in 1 2 3; do
   for c in $(printf '%s\n' {eevdf,bpfland,lavd}:{12,24}:{100,0} | shuf); do
     IFS=: read -r s h us <<< "$c"
@@ -38,7 +40,7 @@ for rep in 1 2 3; do
 done
 ```
 
-Run this in bash. Parse each label with `parse_tid_trace.py`.
+Run this in bash. Parse each label with `parse_tid_trace.py`. The script uses the original paths on the 5600X: it reads helpers from `~/Documents/p20/scripts_5600x` and writes to `~/Documents/p20/results_5600x`. Copy the new `*split_*` files into `data/desktop5600x` afterwards.
 
 - **Supports the explanation:** with `-s 0`, traced wakeups fall to about one per request, and lavd's share of wakeups over 500 us drops sharply.
 - **Does not support it:** the share stays near 23-25%. Then the paper reports the mismatch without this explanation.
