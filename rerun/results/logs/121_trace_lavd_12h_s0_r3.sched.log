@@ -1,0 +1,107 @@
+[2m2026-12-29T02:48:40.946071Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m396:[0m Autopilot mode is enabled.
+[2m2026-12-29T02:48:40.953520Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m446:[0m Completion-time migration is disabled on a homogeneous machine.
+[2m2026-12-29T02:48:40.953610Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m462:[0m Energy model won't be used for CPU preference order.
+[2m2026-12-29T02:48:40.953613Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m475:[0m Pinned task slice mode is enabled (5000 us). Pinned tasks will use per-CPU DSQs.
+[2m2026-12-29T02:48:40.953615Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m1246:[0m Opts {
+    verbose: 0,
+    autopilot: true,
+    autopower: false,
+    performance: false,
+    powersave: false,
+    balanced: false,
+    slice_max_us: 5000,
+    slice_min_us: 500,
+    lat_load_target_pct: 100,
+    mig_delta_pct: 0,
+    warm_cpu_us: 0,
+    lb_low_util_pct: 25,
+    lb_local_dsq_util_pct: 10,
+    xmig_min_gain_us: 0,
+    pinned_slice_us: Some(
+        5000,
+    ),
+    preempt_shift: 6,
+    cpu_pref_order: "",
+    no_use_em: true,
+    no_futex_boost: false,
+    no_fast_lb: false,
+    no_force_steal_limit: false,
+    no_ovrflw_extend: false,
+    no_preemption: false,
+    no_wake_sync: false,
+    no_slice_boost: false,
+    per_cpu_dsq: false,
+    enable_cpu_bw: false,
+    cpu_bw_max_cgroups: 2048,
+    cpu_bw_max_tree_height: 32,
+    partial: false,
+    no_core_compaction: false,
+    no_freq_scaling: false,
+    stats: Some(
+        5.0,
+    ),
+    monitor: None,
+    monitor_sched_samples: None,
+    log_level: "info",
+    exit_dump_len: 262144,
+    version: false,
+    run_id: None,
+    help_stats: false,
+    libbpf: LibbpfOpts {
+        relaxed_maps: None,
+        pin_root_path: None,
+        kconfig: None,
+        btf_custom_path: None,
+        bpf_token_path: None,
+    },
+    topology: None,
+}
+[2m2026-12-29T02:48:40.974204Z[0m [32m INFO[0m ThreadId(01) [2mscx_utils::compat[0m[2m:[0m [2mrust/scx_utils/src/compat.rs[0m[2m:[0m[2m572:[0m kernel features: arena_fetch_bitops=no prog_stream_fds=no
+[2m2026-12-29T02:48:40.999953Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m708:[0m capacity bound:  1024 (8.728264%)
+  primary CPUs:  [1]
+  overflow CPUs: [7, 4, 10, 5, 11, 2, 8, 3, 9, 0, 6]
+[2m2026-12-29T02:48:40.999962Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m708:[0m capacity bound:  11732 (100%)
+  primary CPUs:  [1]
+  overflow CPUs: [4, 5, 2, 3, 0, 7, 10, 11, 8, 9, 6]
+[2m2026-12-29T02:48:40.999996Z[0m [32m INFO[0m ThreadId(01) [2mscx_utils::cgroup[0m[2m:[0m [2mrust/scx_utils/src/cgroup.rs[0m[2m:[0m[2m224:[0m cgroup_bw: cpu.max status: SLEEPABLE (contexts allocated on demand)
+[2m2026-12-29T02:48:41.953846Z[0m [32m INFO[0m ThreadId(03) [2mscx_utils::misc[0m[2m:[0m [2mrust/scx_utils/src/misc.rs[0m[2m:[0m[2m53:[0m Stats server not available, retrying...
+[2m2026-12-29T02:48:44.259802Z[0m [33m WARN[0m ThreadId(01) [2mscx_utils::libbpf_logger[0m[2m:[0m [2mrust/scx_utils/src/libbpf_logger.rs[0m[2m:[0m[2m12:[0m libbpf: map 'lavd_ops': BPF map skeleton link is uninitialized
+
+[2m2026-12-29T02:48:44.275546Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m1279:[0m scx_lavd scheduler is initialized (build ID: 1.1.5 x86_64-unknown-linux-gnu)
+[2m2026-12-29T02:48:44.275556Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m1283:[0m scx_lavd scheduler starts running.
+[93m| MSEQ     | # Q TASK  | # ACT CPU | # SCHED  | # PREEMPT | PERF-CR% | LAT-CR%  | X-MIG%   | # STLEE  | BIG%     | PC/BIG%  | LC/BIG%  | POWER MODE  | PERFORMANCE% | BALANCED%    | POWERSAVE%   |[0m
+[37m|        1 |         0 |        12 |      496 |       736 |      100 |  59.0726 |        0 |        0 |      100 |      100 |  59.0726 | performance |      90.4338 |      5.15125 |      4.41491 |[0m
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/121_trace_lavd_12h_s0_r3.bt:8:10-45: WARNING: signed operands for '/' can lead to undefined behavior (cast to unsigned to silence warning)
+  $us = (nsecs - @ts[args->next_pid]) / 1000;
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/121_trace_lavd_12h_s0_r3.bt:8:10-45: WARNING: signed operands for '/' can lead to undefined behavior (cast to unsigned to silence warning)
+  $us = (nsecs - @ts[args->next_pid]) / 1000;
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/121_trace_lavd_12h_s0_r3.bt:8:10-15: WARNING: Expression of type: uint64 being cast to type: int64. This may cause unexpected results. Use an explicit cast to suppress this warning.
+  $us = (nsecs - @ts[args->next_pid]) / 1000;
+         ~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/121_trace_lavd_12h_s0_r3.bt:8:18-37: WARNING: Expression of type: uint64 being cast to type: int64. This may cause unexpected results. Use an explicit cast to suppress this warning.
+  $us = (nsecs - @ts[args->next_pid]) / 1000;
+                 ~~~~~~~~~~~~~~~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/121_trace_lavd_12h_s0_r3.bt:16:14-19: WARNING: Expression of type: uint64 being cast to type: int64. This may cause unexpected results. Use an explicit cast to suppress this warning.
+END { @dur = nsecs - @t0; clear(@ts); clear(@kind); clear(@t0); }
+             ~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/121_trace_lavd_12h_s0_r3.bt:16:22-25: WARNING: Expression of type: uint64 being cast to type: int64. This may cause unexpected results. Use an explicit cast to suppress this warning.
+END { @dur = nsecs - @t0; clear(@ts); clear(@kind); clear(@t0); }
+                     ~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/121_trace_lavd_12h_s0_r3.bt:5:3-30: WARNING: Return value discarded.
+{ delete(@ts[args->prev_pid]); }
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/121_trace_lavd_12h_s0_r3.bt:13:3-30: WARNING: Return value discarded.
+  delete(@ts[args->next_pid]);
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[90m|        2 |         3 |        12 |     3859 |      4038 |  99.9741 |  42.6535 |        0 |        0 |  99.9741 |      100 |  42.6646 | performance |      99.4889 |       0.2752 |     0.235861 |[0m
+[37m|        3 |         3 |        12 |     6926 |      3354 |  99.9856 |  38.4926 |        0 |        0 |  99.9856 |      100 |  38.4982 | performance |      99.9214 |    0.0423467 |    0.0362935 |[0m
+[90m|        4 |         3 |        12 |    10174 |      4570 |   100.01 |  38.1856 |        0 |        0 |  99.9902 |   100.02 |  38.1893 | performance |      99.9859 |    0.0075982 |   0.00651208 |[0m
+[37m|        5 |         3 |        12 |     7497 |      3312 |      100 |  37.8151 |        0 |        0 |      100 |      100 |  37.8151 | performance |      99.9975 |   0.00132264 |   0.00113357 |[0m
+[90m|        6 |         3 |        12 |    10354 |      4606 |      100 |  38.5551 |        0 |        0 |      100 |      100 |  38.5551 | performance |      99.9996 |  0.000240436 |   0.00020606 |[0m
+[37m|        7 |         3 |        12 |     7406 |      3315 |      100 |  38.6173 |        0 |        0 |      100 |      100 |  38.6173 | performance |      99.9999 |  4.22853e-05 |  3.62445e-05 |[0m
+[90m|        8 |         1 |        12 |     8890 |      4469 |  100.011 |  38.8076 |        0 |        0 |      100 |      100 |  38.8076 | performance |          100 |  7.62587e-06 |  6.54459e-06 |[0m
+BPF stream dump unavailable (requires kernel/libbpf support for BPF streams)
+EXIT: unregistered from user space
+[2m2026-12-29T02:49:25.017359Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m1163:[0m Unregister scx_lavd scheduler

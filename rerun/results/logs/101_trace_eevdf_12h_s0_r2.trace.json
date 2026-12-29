@@ -1,0 +1,5 @@
+{"type": "attached_probes", "count": 6, "data": {"probes": 6}}
+{"type": "map", "data": {"@dur": 24219372167}}
+{"type": "map", "data": {"@n": {"1": 2245}}}
+{"type": "map", "data": {"@slow": {"1": 1000}}}
+{"type": "hist", "data": {"@us": {"1": [{"min": 2, "max": 3, "count": 1092},{"min": 4, "max": 7, "count": 89},{"min": 8, "max": 15, "count": 3},{"min": 16, "max": 31, "count": 4},{"min": 32, "max": 63, "count": 3},{"min": 64, "max": 127, "count": 5},{"min": 128, "max": 255, "count": 14},{"min": 256, "max": 511, "count": 37},{"min": 512, "max": 1023, "count": 146},{"min": 1024, "max": 2047, "count": 840},{"min": 2048, "max": 4095, "count": 12}]}}}

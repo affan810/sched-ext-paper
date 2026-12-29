@@ -1,0 +1,16 @@
+BEGIN { @t0 = nsecs; }
+tracepoint:sched:sched_waking /args->pid == 40543 || args->pid == 40544/
+{ @ts[args->pid] = nsecs; @kind[args->pid] = tid == 40542 ? 1 : 2; }
+tracepoint:sched:sched_switch /(args->prev_pid == 40543 || args->prev_pid == 40544) && (args->prev_state & 15) == 0/
+{ delete(@ts[args->prev_pid]); }
+tracepoint:sched:sched_switch /(args->next_pid == 40543 || args->next_pid == 40544) && @ts[args->next_pid]/
+{
+  $us = (nsecs - @ts[args->next_pid]) / 1000;
+  $k = @kind[args->next_pid];
+  @n[$k] = count();
+  if ($us >= 500) { @slow[$k] = count(); }
+  @us[$k] = hist($us);
+  delete(@ts[args->next_pid]);
+}
+interval:s:24 { exit(); }
+END { @dur = nsecs - @t0; clear(@ts); clear(@kind); clear(@t0); }

@@ -1,0 +1,40 @@
+06:28:24 [INFO] scx_bpfland 1.1.5 x86_64-unknown-linux-gnu SMT on
+06:28:24 [INFO] scheduler options: /usr/bin/scx_bpfland --stats 5
+06:28:24 [INFO] kernel features: arena_fetch_bitops=no prog_stream_fds=no
+06:28:24 [INFO] scheduler flags: 0x137
+06:28:24 [INFO] CPU ranking: by packing priority, 5 tiers, performance order
+06:28:24 [INFO] scx_bpfland attached
+[scx_bpfland] direct: 0      borrowed: 3      moved: 0      missed: 0      preempts: 3      steals: 1      balanced: 0      rotated: 0     
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/093_trace_bpfland_12h_s0_r1.bt:8:10-45: WARNING: signed operands for '/' can lead to undefined behavior (cast to unsigned to silence warning)
+  $us = (nsecs - @ts[args->next_pid]) / 1000;
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/093_trace_bpfland_12h_s0_r1.bt:8:10-45: WARNING: signed operands for '/' can lead to undefined behavior (cast to unsigned to silence warning)
+  $us = (nsecs - @ts[args->next_pid]) / 1000;
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/093_trace_bpfland_12h_s0_r1.bt:8:10-15: WARNING: Expression of type: uint64 being cast to type: int64. This may cause unexpected results. Use an explicit cast to suppress this warning.
+  $us = (nsecs - @ts[args->next_pid]) / 1000;
+         ~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/093_trace_bpfland_12h_s0_r1.bt:8:18-37: WARNING: Expression of type: uint64 being cast to type: int64. This may cause unexpected results. Use an explicit cast to suppress this warning.
+  $us = (nsecs - @ts[args->next_pid]) / 1000;
+                 ~~~~~~~~~~~~~~~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/093_trace_bpfland_12h_s0_r1.bt:16:14-19: WARNING: Expression of type: uint64 being cast to type: int64. This may cause unexpected results. Use an explicit cast to suppress this warning.
+END { @dur = nsecs - @t0; clear(@ts); clear(@kind); clear(@t0); }
+             ~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/093_trace_bpfland_12h_s0_r1.bt:16:22-25: WARNING: Expression of type: uint64 being cast to type: int64. This may cause unexpected results. Use an explicit cast to suppress this warning.
+END { @dur = nsecs - @t0; clear(@ts); clear(@kind); clear(@t0); }
+                     ~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/093_trace_bpfland_12h_s0_r1.bt:5:3-30: WARNING: Return value discarded.
+{ delete(@ts[args->prev_pid]); }
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/kartikey/Documents/p20-ltb2027/rerun/results/logs/093_trace_bpfland_12h_s0_r1.bt:13:3-30: WARNING: Return value discarded.
+  delete(@ts[args->next_pid]);
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[scx_bpfland] direct: 1      borrowed: 2199   moved: 463    missed: 69     preempts: 1825   steals: 2182   balanced: 0      rotated: 0     
+[scx_bpfland] direct: 5      borrowed: 5330   moved: 2082   missed: 27     preempts: 5126   steals: 11702  balanced: 0      rotated: 0     
+[scx_bpfland] direct: 5      borrowed: 5140   moved: 2011   missed: 17     preempts: 4980   steals: 11443  balanced: 0      rotated: 0     
+[scx_bpfland] direct: 0      borrowed: 5183   moved: 2085   missed: 1      preempts: 5011   steals: 11625  balanced: 0      rotated: 0     
+[scx_bpfland] direct: 3      borrowed: 5196   moved: 2067   missed: 51     preempts: 5004   steals: 11682  balanced: 0      rotated: 0     
+[scx_bpfland] direct: 6      borrowed: 5414   moved: 2145   missed: 41     preempts: 5224   steals: 11619  balanced: 0      rotated: 0     
+[scx_bpfland] direct: 8      borrowed: 4624   moved: 1776   missed: 5      preempts: 4450   steals: 10109  balanced: 0      rotated: 0     
+EXIT: unregistered from user space
+06:29:05 [INFO] Unregister scx_bpfland scheduler

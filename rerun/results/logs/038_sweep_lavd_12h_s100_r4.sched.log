@@ -1,0 +1,83 @@
+[2m2026-12-28T21:21:42.418448Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m396:[0m Autopilot mode is enabled.
+[2m2026-12-28T21:21:42.426034Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m446:[0m Completion-time migration is disabled on a homogeneous machine.
+[2m2026-12-28T21:21:42.426127Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m462:[0m Energy model won't be used for CPU preference order.
+[2m2026-12-28T21:21:42.426130Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m475:[0m Pinned task slice mode is enabled (5000 us). Pinned tasks will use per-CPU DSQs.
+[2m2026-12-28T21:21:42.426132Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m1246:[0m Opts {
+    verbose: 0,
+    autopilot: true,
+    autopower: false,
+    performance: false,
+    powersave: false,
+    balanced: false,
+    slice_max_us: 5000,
+    slice_min_us: 500,
+    lat_load_target_pct: 100,
+    mig_delta_pct: 0,
+    warm_cpu_us: 0,
+    lb_low_util_pct: 25,
+    lb_local_dsq_util_pct: 10,
+    xmig_min_gain_us: 0,
+    pinned_slice_us: Some(
+        5000,
+    ),
+    preempt_shift: 6,
+    cpu_pref_order: "",
+    no_use_em: true,
+    no_futex_boost: false,
+    no_fast_lb: false,
+    no_force_steal_limit: false,
+    no_ovrflw_extend: false,
+    no_preemption: false,
+    no_wake_sync: false,
+    no_slice_boost: false,
+    per_cpu_dsq: false,
+    enable_cpu_bw: false,
+    cpu_bw_max_cgroups: 2048,
+    cpu_bw_max_tree_height: 32,
+    partial: false,
+    no_core_compaction: false,
+    no_freq_scaling: false,
+    stats: Some(
+        5.0,
+    ),
+    monitor: None,
+    monitor_sched_samples: None,
+    log_level: "info",
+    exit_dump_len: 262144,
+    version: false,
+    run_id: None,
+    help_stats: false,
+    libbpf: LibbpfOpts {
+        relaxed_maps: None,
+        pin_root_path: None,
+        kconfig: None,
+        btf_custom_path: None,
+        bpf_token_path: None,
+    },
+    topology: None,
+}
+[2m2026-12-28T21:21:42.446696Z[0m [32m INFO[0m ThreadId(01) [2mscx_utils::compat[0m[2m:[0m [2mrust/scx_utils/src/compat.rs[0m[2m:[0m[2m572:[0m kernel features: arena_fetch_bitops=no prog_stream_fds=no
+[2m2026-12-28T21:21:42.473420Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m708:[0m capacity bound:  1024 (8.728264%)
+  primary CPUs:  [1]
+  overflow CPUs: [7, 4, 10, 5, 11, 2, 8, 3, 9, 0, 6]
+[2m2026-12-28T21:21:42.473428Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m708:[0m capacity bound:  11732 (100%)
+  primary CPUs:  [1]
+  overflow CPUs: [4, 5, 2, 3, 0, 7, 10, 11, 8, 9, 6]
+[2m2026-12-28T21:21:42.473460Z[0m [32m INFO[0m ThreadId(01) [2mscx_utils::cgroup[0m[2m:[0m [2mrust/scx_utils/src/cgroup.rs[0m[2m:[0m[2m224:[0m cgroup_bw: cpu.max status: SLEEPABLE (contexts allocated on demand)
+[2m2026-12-28T21:21:43.426358Z[0m [32m INFO[0m ThreadId(03) [2mscx_utils::misc[0m[2m:[0m [2mrust/scx_utils/src/misc.rs[0m[2m:[0m[2m53:[0m Stats server not available, retrying...
+[2m2026-12-28T21:21:45.730369Z[0m [33m WARN[0m ThreadId(01) [2mscx_utils::libbpf_logger[0m[2m:[0m [2mrust/scx_utils/src/libbpf_logger.rs[0m[2m:[0m[2m12:[0m libbpf: map 'lavd_ops': BPF map skeleton link is uninitialized
+
+[2m2026-12-28T21:21:45.750539Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m1279:[0m scx_lavd scheduler is initialized (build ID: 1.1.5 x86_64-unknown-linux-gnu)
+[2m2026-12-28T21:21:45.750547Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m1283:[0m scx_lavd scheduler starts running.
+[93m| MSEQ     | # Q TASK  | # ACT CPU | # SCHED  | # PREEMPT | PERF-CR% | LAT-CR%  | X-MIG%   | # STLEE  | BIG%     | PC/BIG%  | LC/BIG%  | POWER MODE  | PERFORMANCE% | BALANCED%    | POWERSAVE%   |[0m
+[37m|        1 |         1 |        12 |      548 |       777 |      100 |  54.7445 |        0 |        0 |      100 |      100 |  54.7445 | performance |       92.665 |      5.88517 |      1.44985 |[0m
+[90m|        2 |         2 |        12 |     3750 |      3957 |      100 |  41.9467 |        0 |        0 |      100 |      100 |  41.9467 | performance |      99.6024 |     0.319017 |    0.0785917 |[0m
+[37m|        3 |         3 |        12 |     7113 |      3283 |      100 |  42.6684 |        0 |        0 |      100 |      100 |  42.6684 | performance |      99.9388 |     0.049086 |    0.0120926 |[0m
+[90m|        4 |         3 |        12 |    11125 |      4624 |   99.991 |  42.9483 |        0 |        0 |      100 |   99.991 |  42.9483 | performance |      99.9891 |   0.00878317 |   0.00216381 |[0m
+[37m|        5 |         2 |        12 |     7779 |      3290 |  100.039 |  42.6019 |        0 |        0 |      100 |  100.039 |  42.6019 | performance |      99.9981 |   0.00153324 |  0.000377743 |[0m
+[90m|        6 |         3 |        12 |    10642 |      4433 |  100.019 |  42.5484 |        0 |        0 |  99.9906 |  100.028 |  42.5524 | performance |      99.9997 |  0.000277931 |  6.84683e-05 |[0m
+[37m|        7 |         3 |        12 |     7558 |      3147 |  99.9603 |  42.4451 |        0 |        0 |  99.9868 |  99.9735 |  42.4507 | performance |      99.9999 |  4.90321e-05 |  1.20804e-05 |[0m
+[90m|        8 |         0 |        12 |     9258 |      4375 |      100 |  42.5038 |        0 |        0 |      100 |      100 |  42.5038 | performance |          100 |  8.87394e-06 |  2.19709e-06 |[0m
+BPF stream dump unavailable (requires kernel/libbpf support for BPF streams)
+EXIT: unregistered from user space
+[2m2026-12-28T21:22:26.499538Z[0m [32m INFO[0m ThreadId(01) [2mscx_lavd[0m[2m:[0m [2mscheds/rust/scx_lavd/src/main.rs[0m[2m:[0m[2m1163:[0m Unregister scx_lavd scheduler

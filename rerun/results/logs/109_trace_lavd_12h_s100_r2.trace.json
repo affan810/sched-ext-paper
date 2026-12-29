@@ -1,0 +1,5 @@
+{"type": "attached_probes", "count": 6, "data": {"probes": 6}}
+{"type": "map", "data": {"@dur": 24300675740}}
+{"type": "map", "data": {"@n": {"1": 7708, "2": 7719}}}
+{"type": "map", "data": {"@slow": {"1": 22, "2": 3995}}}
+{"type": "hist", "data": {"@us": {"1": [{"min": 4, "max": 7, "count": 6320},{"min": 8, "max": 15, "count": 1317},{"min": 16, "max": 31, "count": 17},{"min": 32, "max": 63, "count": 7},{"min": 64, "max": 127, "count": 6},{"min": 128, "max": 255, "count": 11},{"min": 256, "max": 511, "count": 8},{"min": 512, "max": 1023, "count": 9},{"min": 1024, "max": 2047, "count": 11},{"min": 2048, "max": 4095, "count": 2}], "2": [{"min": 4, "max": 7, "count": 33},{"min": 8, "max": 15, "count": 656},{"min": 16, "max": 31, "count": 182},{"min": 32, "max": 63, "count": 294},{"min": 64, "max": 127, "count": 538},{"min": 128, "max": 255, "count": 910},{"min": 256, "max": 511, "count": 1158},{"min": 512, "max": 1023, "count": 2847},{"min": 1024, "max": 2047, "count": 1020},{"min": 2048, "max": 4095, "count": 81}]}}}

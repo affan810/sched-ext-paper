@@ -1,0 +1,45 @@
+{
+ "config": {
+  "scheds": [
+   "eevdf",
+   "bpfland",
+   "lavd",
+   "scx_eevdf"
+  ],
+  "loads": [
+   12,
+   24
+  ],
+  "repeats": 10,
+  "runtime": 30,
+  "settle": 5,
+  "trace_scheds": [
+   "eevdf",
+   "bpfland",
+   "lavd"
+  ],
+  "trace_loads": [
+   12,
+   24
+  ],
+  "sleeps": [
+   100,
+   0
+  ],
+  "trace_repeats": 3,
+  "load_limit": 0.4,
+  "seed": 20261226
+ },
+ "kernel": "7.3.9-1-cachyos",
+ "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+ "schbench_sha": "e4456903134b",
+ "autogroup": "1",
+ "ananicy": true,
+ "versions": [
+  "stress-ng, version 0.22.03 (gcc 16.2.1, x86_64 Linux 7.3.9-1-cachyos)",
+  "scx_bpfland 1.1.5 x86_64-unknown-linux-gnu",
+  "scx_lavd 1.1.5 x86_64-unknown-linux-gnu",
+  "scx_eevdf 1.1.5 x86_64-unknown-linux-gnu",
+  "bpftrace v0.27.1-24e9fe60f"
+ ]
+}

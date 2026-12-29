@@ -1,0 +1,16 @@
+04:37:14 [INFO] scx_bpfland 1.1.5 x86_64-unknown-linux-gnu SMT on
+04:37:14 [INFO] scheduler options: /usr/bin/scx_bpfland --stats 5
+04:37:14 [INFO] kernel features: arena_fetch_bitops=no prog_stream_fds=no
+04:37:14 [INFO] scheduler flags: 0x137
+04:37:14 [INFO] CPU ranking: by packing priority, 5 tiers, performance order
+04:37:14 [INFO] scx_bpfland attached
+[scx_bpfland] direct: 0      borrowed: 5      moved: 2      missed: 1      preempts: 4      steals: 0      balanced: 0      rotated: 0     
+[scx_bpfland] direct: 0      borrowed: 2300   moved: 489    missed: 102    preempts: 2174   steals: 44     balanced: 0      rotated: 0     
+[scx_bpfland] direct: 0      borrowed: 5331   moved: 1570   missed: 68     preempts: 5131   steals: 0      balanced: 0      rotated: 0     
+[scx_bpfland] direct: 0      borrowed: 5066   moved: 1380   missed: 8      preempts: 4925   steals: 0      balanced: 0      rotated: 0     
+[scx_bpfland] direct: 0      borrowed: 3870   moved: 943    missed: 5      preempts: 3747   steals: 0      balanced: 0      rotated: 0     
+[scx_bpfland] direct: 0      borrowed: 3224   moved: 659    missed: 12     preempts: 3135   steals: 0      balanced: 0      rotated: 0     
+[scx_bpfland] direct: 0      borrowed: 4452   moved: 1112   missed: 105    preempts: 4198   steals: 0      balanced: 0      rotated: 0     
+[scx_bpfland] direct: 0      borrowed: 5021   moved: 1253   missed: 25     preempts: 4849   steals: 0      balanced: 0      rotated: 0     
+EXIT: unregistered from user space
+04:37:55 [INFO] Unregister scx_bpfland scheduler
